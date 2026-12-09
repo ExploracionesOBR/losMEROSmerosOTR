@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Extractor de Datos Logística + Dashboard + Rutas en Riesgo</title>
+<title>Extractor de Datos Logística + Dashboard + Rutas en Riesgo + Códigos de Barras</title>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
 body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#0d1117;color:#c9d1d9;min-height:100vh;overflow-x:hidden;}
@@ -28,8 +29,8 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#0d111
 
 .extractor-card{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin-bottom:14px;}
 .extractor-card h3{font-size:15px;color:#e6edf3;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
-textarea#sourceInput{width:100%;height:160px;padding:10px;border:1px solid #30363d;border-radius:6px;font-family:'Cascadia Code','Fira Code',monospace;font-size:12px;resize:vertical;background:#0d1117;color:#c9d1d9;transition:border-color .2s;}
-textarea#sourceInput:focus{outline:none;border-color:#58a6ff;}
+textarea#sourceInput,textarea#barcodeInput{width:100%;height:160px;padding:10px;border:1px solid #30363d;border-radius:6px;font-family:'Cascadia Code','Fira Code',monospace;font-size:12px;resize:vertical;background:#0d1117;color:#c9d1d9;transition:border-color .2s;}
+textarea#sourceInput:focus,textarea#barcodeInput:focus{outline:none;border-color:#58a6ff;}
 .file-upload{margin-top:8px;font-size:12px;color:#8b949e;display:flex;align-items:center;gap:8px;}
 .file-upload input[type=file]{font-size:12px;color:#c9d1d9;}
 .btn-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;justify-content:center;}
@@ -109,7 +110,6 @@ table.risk-summary th{background:#1c2333;color:#8b949e;font-weight:700;font-size
 .dash-sub{font-size:12px;color:#9aa4b2;width:100%;margin-top:3px;}
 .dash-actions button{font-size:13px;padding:7px 14px;margin:2px;}
 
-/* Carousel nav */
 .dash-carousel-nav{display:flex;flex-wrap:wrap;gap:5px;background:#161b22;border:1px solid #30363d;border-radius:8px;padding:7px;margin:8px 0 12px;align-items:center;}
 .dash-nav-btn{padding:7px 12px;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#8b949e;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:4px;}
 .dash-nav-btn:hover{background:#1c2333;color:#e6edf3;border-color:#484f58;}
@@ -162,7 +162,6 @@ table.risk-summary th{background:#1c2333;color:#8b949e;font-weight:700;font-size
 .off-right{text-align:right;font-size:11px;color:#9aa4b2;}.off-right b{color:#ff6b6b;font-size:13px;}
 .dash-footer{margin-top:10px;font-size:11px;color:#9aa4b2;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;}
 
-/* Executive dashboard */
 .exec-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px;}
 .exec-card{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:16px;text-align:center;transition:transform .2s,border-color .2s;}
 .exec-card:hover{transform:translateY(-2px);border-color:#484f58;}
@@ -177,10 +176,30 @@ table.risk-summary th{background:#1c2333;color:#8b949e;font-weight:700;font-size
 .exec-card.c-purple .exec-val{color:#a371f7;}
 .exec-card.c-cyan .exec-val{color:#39d2c0;}
 
+/* ============ CÓDIGOS DE BARRAS ============ */
+.barcode-info{background:linear-gradient(135deg,#161b22,#1c2333);border:1px solid #30363d;border-left:4px solid #58a6ff;border-radius:8px;padding:14px;margin-bottom:14px;}
+.barcode-info h3{color:#58a6ff;font-size:15px;margin-bottom:6px;display:flex;align-items:center;gap:8px;}
+.barcode-info p{font-size:12px;color:#8b949e;line-height:1.6;}
+.barcode-info code{background:#0d1117;padding:2px 6px;border-radius:4px;color:#39d2c0;font-size:11px;}
+.barcode-stats{background:#123f2a;border:1px solid #238636;border-radius:8px;padding:14px;text-align:center;margin:14px 0;font-size:14px;color:#3fd68f;font-weight:700;}
+.barcode-stats span{font-size:28px;display:block;margin-top:4px;}
+.barcode-container{display:grid;grid-template-columns:380px 1fr;gap:14px;margin-top:14px;}
+.barcode-list-panel,.barcode-view-panel{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:14px;max-height:700px;overflow-y:auto;}
+.barcode-list-panel h3,.barcode-view-panel h3{font-size:14px;color:#e6edf3;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;position:sticky;top:-14px;background:#161b22;z-index:2;padding-top:10px;}
+.barcode-item{background:#0d1117;border:1px solid #30363d;border-left:3px solid #58a6ff;padding:8px 12px;margin:5px 0;border-radius:5px;font-family:'Cascadia Code',monospace;font-size:13px;display:flex;justify-content:space-between;align-items:center;transition:all .2s;}
+.barcode-item:hover{border-left-color:#3fd68f;background:#1c2333;}
+.barcode-item .bc-id{color:#e6edf3;font-weight:600;}
+.barcode-item .bc-num{background:#1f6feb;color:#fff;font-size:10px;padding:2px 8px;border-radius:10px;font-weight:700;}
+.barcode-svg{background:#fff;padding:10px;margin:8px 0;border-radius:6px;text-align:center;border:1px solid #30363d;}
+.barcode-svg svg{max-width:100%;height:auto;}
+.barcode-empty{text-align:center;padding:40px 20px;color:#8b949e;font-size:13px;}
+.barcode-empty .big-icon{font-size:48px;margin-bottom:10px;opacity:0.5;}
+
 @media(max-width:1200px){
   .kpi-row{grid-template-columns:repeat(3,1fr);}
   .dash-body{grid-template-columns:1fr;}
   .exec-grid{grid-template-columns:repeat(3,1fr);}
+  .barcode-container{grid-template-columns:1fr;}
 }
 @media(max-width:768px){
   .kpi-row{grid-template-columns:repeat(2,1fr);}
@@ -192,6 +211,12 @@ table.risk-summary th{background:#1c2333;color:#8b949e;font-weight:700;font-size
   .exec-grid{grid-template-columns:1fr;}
   .risk-kpis{grid-template-columns:1fr 1fr;}
 }
+@media print {
+  body * { visibility: hidden; }
+  #printArea, #printArea * { visibility: visible; }
+  #printArea { position: absolute; left: 0; top: 0; width: 100%; background: #fff; }
+  .barcode-svg { page-break-inside: avoid; border: none; }
+}
 </style>
 </head>
 <body>
@@ -199,13 +224,14 @@ table.risk-summary th{background:#1c2333;color:#8b949e;font-weight:700;font-size
 
 <header class="app-header">
   <h1>🛠️ OTR LOS MEROS MEROS — Centro de Control Logístico</h1>
-  <p>Extractor de datos · Dashboard MLP · Monitor de Rutas en Riesgo</p>
+  <p>Extractor de datos · Dashboard MLP · Monitor de Rutas en Riesgo · Generador de Códigos de Barras</p>
 </header>
 
 <nav class="tabs-nav">
-  <button class="tab-btn active" data-tab="extractor"> Extractor</button>
+  <button class="tab-btn active" data-tab="extractor">📥 Extractor</button>
   <button class="tab-btn" data-tab="risk">⚠️ Rutas en Riesgo <span class="tab-badge" id="riskBadge" style="display:none">0</span></button>
   <button class="tab-btn" data-tab="dash">📊 Dashboard</button>
+  <button class="tab-btn" data-tab="barcodes">🏷️ Códigos de Barras</button>
 </nav>
 
 <!-- ===================== TAB: EXTRACTOR ===================== -->
@@ -220,8 +246,8 @@ table.risk-summary th{background:#1c2333;color:#8b949e;font-weight:700;font-size
   </div>
   <div class="btn-row">
     <button class="btn-green" id="processBtn">🔄 Procesar</button>
-    <button class="btn-cyan" id="downloadBtn">️ Descargar CSV</button>
-    <button class="btn-blue" id="copyAssignBtn"> Copiar ASIGNACIÓN</button>
+    <button class="btn-cyan" id="downloadBtn">⬇️ Descargar CSV</button>
+    <button class="btn-blue" id="copyAssignBtn">📋 Copiar ASIGNACIÓN</button>
     <button class="btn-blue" id="copySPORHBtn">📋 Copiar SPORH</button>
     <button class="btn-orange" id="copyReportBtn">📋 Copiar REPORTE CIERRE</button>
     <span id="copyStatus" class="copied-msg">✅ ¡Copiado al portapapeles!</span>
@@ -243,7 +269,7 @@ table.risk-summary th{background:#1c2333;color:#8b949e;font-weight:700;font-size
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button class="btn-blue" id="riskCopyBtn">📋 Copiar Resumen Riesgo</button>
       <button class="btn-cyan" id="riskExportBtn">⬇️ Exportar CSV Riesgo</button>
-      <button class="btn-green" id="riskRefreshBtn"> Recalcular</button>
+      <button class="btn-green" id="riskRefreshBtn">🔄 Recalcular</button>
     </div>
   </div>
 
@@ -273,13 +299,13 @@ table.risk-summary th{background:#1c2333;color:#8b949e;font-weight:700;font-size
     <table class="risk-table"><thead id="riskThead"></thead><tbody id="riskTbody"></tbody></table>
   </div>
 
-  <div class="risk-section-title"> Resumen por Transportadora</div>
+  <div class="risk-section-title">📊 Resumen por Transportadora</div>
   <div class="risk-summary-wrap">
     <table class="risk-summary"><thead id="riskSumThead"></thead><tbody id="riskSumTbody"></tbody></table>
   </div>
 </section>
 
-<!-- ===================== TAB: DASHBOARD (inline con carrusel) ===================== -->
+<!-- ===================== TAB: DASHBOARD ===================== -->
 <section id="tab-dash" class="tab-content">
   <div class="dash-inline-wrap">
     <div class="dash-header">
@@ -293,10 +319,8 @@ table.risk-summary th{background:#1c2333;color:#8b949e;font-weight:700;font-size
       </div>
     </div>
 
-    <!-- KPIs globales -->
     <div class="kpi-row" id="kpiRow"></div>
 
-    <!-- Filtros -->
     <div class="dash-filter">
       <label for="mlpFilter">🚚 Transportadora:</label><select id="mlpFilter"></select>
       <label for="dashRtsSelect">🎯 RTS:</label>
@@ -308,7 +332,6 @@ table.risk-summary th{background:#1c2333;color:#8b949e;font-weight:700;font-size
       <label class="chk"><input type="checkbox" id="onlyFail"> Solo con fallidos</label>
     </div>
 
-    <!-- Carrusel de dashboards -->
     <div class="dash-carousel-nav">
       <button class="dash-nav-arrow" id="dashPrev" title="Anterior">‹</button>
       <button class="dash-nav-btn active" data-dash="mlp">📊 MLP Overview</button>
@@ -321,7 +344,6 @@ table.risk-summary th{background:#1c2333;color:#8b949e;font-weight:700;font-size
       <span style="font-size:11px;color:#8b949e;" id="dashCounter">1 / 5</span>
     </div>
 
-    <!-- Vista 1: MLP Overview -->
     <div class="dash-view active" id="view-mlp">
       <div class="dash-body">
         <div class="dash-panel">
@@ -338,7 +360,6 @@ table.risk-summary th{background:#1c2333;color:#8b949e;font-weight:700;font-size
       </div>
     </div>
 
-    <!-- Vista 2: Top Rutas -->
     <div class="dash-view" id="view-rutas">
       <div class="dash-panel">
         <h3>🚚 TOP RUTAS POR PENDIENTES <span style="font-size:10px;color:#9aa4b2;">(las rutas con más trabajo por delante)</span></h3>
@@ -348,7 +369,6 @@ table.risk-summary th{background:#1c2333;color:#8b949e;font-weight:700;font-size
       </div>
     </div>
 
-    <!-- Vista 3: Productividad Drivers -->
     <div class="dash-view" id="view-drivers">
       <div class="dash-panel">
         <h3>👤 PRODUCTIVIDAD DE CONDUCTORES <span style="font-size:10px;color:#9aa4b2;">(ranking por paquetes entregados)</span></h3>
@@ -358,7 +378,6 @@ table.risk-summary th{background:#1c2333;color:#8b949e;font-weight:700;font-size
       </div>
     </div>
 
-    <!-- Vista 4: Análisis de Avance -->
     <div class="dash-view" id="view-avance">
       <div class="dash-panel">
         <h3>📈 ANÁLISIS DE AVANCE <span style="font-size:10px;color:#9aa4b2;">(rutas más rezagadas primero)</span></h3>
@@ -368,7 +387,6 @@ table.risk-summary th{background:#1c2333;color:#8b949e;font-weight:700;font-size
       </div>
     </div>
 
-    <!-- Vista 5: Ejecutivo -->
     <div class="dash-view" id="view-ejecutivo">
       <div class="exec-grid" id="execGrid"></div>
       <div class="dash-panel">
@@ -382,6 +400,38 @@ table.risk-summary th{background:#1c2333;color:#8b949e;font-weight:700;font-size
       <span>📊 OTR LOS MEROS MEROS</span>
     </div>
   </div>
+</section>
+
+<!-- ===================== TAB: CÓDIGOS DE BARRAS (NUEVO) ===================== -->
+<section id="tab-barcodes" class="tab-content">
+  <div class="barcode-info">
+    <h3>🏷️ Extractor de IDs y Generador de Códigos de Barras</h3>
+    <p>
+      💡 <strong>¿Cómo funciona?</strong> Pega el HTML fuente de la ruta (cualquier formato). 
+      El sistema extraerá automáticamente los <strong>IDs de paquetes de 11 dígitos</strong> 
+      (con o sin <code>#</code>), eliminará duplicados, y generará códigos de barras <strong>CODE128</strong> escaneables.
+      <br>📋 <strong>Vista izquierda:</strong> Lista numerada de IDs únicos · 📊 <strong>Vista derecha:</strong> Códigos de barras listos para imprimir
+    </p>
+  </div>
+
+  <div class="extractor-card">
+    <h3>📥 Pegar HTML fuente de la ruta</h3>
+    <textarea id="barcodeInput" placeholder="Pega aquí el HTML completo de la ruta de MLP..."></textarea>
+    <div class="file-upload">
+      <span>📁 O sube tu archivo:</span>
+      <input type="file" id="barcodeFileInput" accept=".txt,.html,.htm">
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn-green" id="processBarcodesBtn">⚙️ Procesar y Generar</button>
+    <button class="btn-cyan" id="printBarcodesBtn">🖨️ Imprimir Códigos</button>
+    <button class="btn-blue" id="copyIdsBtn">📋 Copiar Lista de IDs</button>
+    <button class="btn-red" id="clearBarcodesBtn">🗑️ Limpiar</button>
+  </div>
+
+  <div id="barcodeProgress" style="margin-top:10px;font-size:13px;color:#8b949e;text-align:center;min-height:20px;"></div>
+  <div id="barcodeResult"></div>
 </section>
 
 </div>
@@ -408,6 +458,7 @@ let riskTimer = null;
 let allRoutesRisk = {};
 let currentDashView = 'mlp';
 const dashViews = ['mlp','rutas','drivers','avance','ejecutivo'];
+let barcodeIds = []; // IDs extraídos para códigos de barras
 
 /* ================================================================
    TABS
@@ -425,12 +476,22 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
 });
 
 /* ================================================================
-   FILE INPUT
+   FILE INPUT (Extractor)
    ================================================================ */
 document.getElementById('fileInput').addEventListener('change', function(e){
   const file = e.target.files[0]; if(!file) return;
   const reader = new FileReader();
   reader.onload = function(ev){ document.getElementById('sourceInput').value = ev.target.result; };
+  reader.readAsText(file);
+});
+
+/* ================================================================
+   FILE INPUT (Barcodes)
+   ================================================================ */
+document.getElementById('barcodeFileInput').addEventListener('change', function(e){
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev){ document.getElementById('barcodeInput').value = ev.target.result; };
   reader.readAsText(file);
 });
 
@@ -479,7 +540,7 @@ function isExcludedState(estado){
 }
 
 /* ================================================================
-   PARSE HTML
+   PARSE HTML (Monitor de Rutas - formato monitoring-row)
    ================================================================ */
 function parseHTML(htmlString){
   const parser = new DOMParser();
@@ -704,7 +765,6 @@ document.getElementById('onlyFail').addEventListener('change',renderDash);
 document.getElementById('dashCopyResumen').addEventListener('click',()=>{copyToClipboard(formatDashResumen(currentFilteredAgg()),copyStatusEl);});
 document.getElementById('dashExportCSV').addEventListener('click',()=>{exportDashCSV(currentFilteredAgg());});
 
-/* Carousel navigation */
 document.querySelectorAll('.dash-nav-btn').forEach(btn => {
   btn.addEventListener('click', function(){
     switchDashView(this.dataset.dash);
@@ -807,7 +867,7 @@ function renderDash(){
   const rtsLabel = document.getElementById('dashRtsSelect').options[document.getElementById('dashRtsSelect').selectedIndex].text;
   const totalRiskRoutes = rows.reduce((s,a) => s + a.riskHigh + a.riskMed, 0);
 
-  document.getElementById('dashSub').innerHTML=`${new Date().toLocaleString()} · ${totRutas} rutas · ${rows.length} MLP · RTS: <b style="color:#a371f7">${rtsLabel}</b> · MLP crítico: <b style="color:#ff6b6b">${critico?critico.mlp:'—'}</b> con ${critico?critico.fall:0} fallidos · ️ <b style="color:#ffc861">${totalRiskRoutes}</b> rutas en riesgo`;
+  document.getElementById('dashSub').innerHTML=`${new Date().toLocaleString()} · ${totRutas} rutas · ${rows.length} MLP · RTS: <b style="color:#a371f7">${rtsLabel}</b> · MLP crítico: <b style="color:#ff6b6b">${critico?critico.mlp:'—'}</b> con ${critico?critico.fall:0} fallidos · ⚠️ <b style="color:#ffc861">${totalRiskRoutes}</b> rutas en riesgo`;
 
   document.getElementById('kpiRow').innerHTML=`
     <div class="kpi ok"><div class="lbl">% Calificación</div><div class="val">${calif.toFixed(1)}%</div><div class="sub">Entregados ÷ (Total − Fallidos)</div></div>
@@ -824,7 +884,6 @@ function renderDash(){
   else if(currentDashView === 'ejecutivo') renderEjecutivoView(rows, {totPaq,totEntr,totFall,totPend,totRutas,calif,sinF,totalRiskRoutes});
 }
 
-/* ============ Vista 1: MLP Overview ============ */
 function renderMLPView(rows){
   const maxFall=rows.length?Math.max(...rows.map(a=>a.fall),1):1;
   document.getElementById('mlpThead').innerHTML='<tr><th>#</th><th>MLP</th><th>RUTAS</th><th>PAQ.</th><th>ENTR.</th><th>FALLIDOS</th><th>PEND.</th><th>% CALIF.</th><th>⚠️ RIESGO</th><th>RUTA MAYOR IMPACTO</th><th>DRIVER MAYOR IMPACTO</th></tr>';
@@ -835,7 +894,7 @@ function renderMLPView(rows){
     if(a.mlpRiskStatus === 'high'){
       riskBadge = `<span class="badge-risk-mlp high">🔴 ${a.riskHigh} alto${a.riskMed>0?' · 🟡 '+a.riskMed+' med':''}</span>`;
     } else if(a.mlpRiskStatus === 'med'){
-      riskBadge = `<span class="badge-risk-mlp med"> ${a.riskMed} medio</span>`;
+      riskBadge = `<span class="badge-risk-mlp med">🟡 ${a.riskMed} medio</span>`;
     } else if(a.mlpRiskStatus === 'low'){
       riskBadge = `<span class="badge-risk-mlp low">🟢 OK</span>`;
     } else {
@@ -876,7 +935,7 @@ function detailTable(a){
     return y.fall - x.fall;
   });
 
-  let h=`<div style="font-size:12px;margin-bottom:6px;color:#9aa4b2;">Resumen: <b style="color:#58a6ff">${a.mlp}</b> — ${a.rutas} rutas · ️ ${a.riskHigh} alto ·  ${a.riskMed} medio · 🟢 ${a.riskLow} bajo</div>`;
+  let h=`<div style="font-size:12px;margin-bottom:6px;color:#9aa4b2;">Resumen: <b style="color:#58a6ff">${a.mlp}</b> — ${a.rutas} rutas · 🔴 ${a.riskHigh} alto · 🟡 ${a.riskMed} medio · 🟢 ${a.riskLow} bajo</div>`;
   h+='<table><tr><th>ID_RUTA</th><th>DRIVER</th><th>PLACAS</th><th>TIPO</th><th>PAQ</th><th>ENTR.</th><th>FALL.</th><th>PEND.</th><th>%AVANCE</th><th>⚠️ RIESGO</th><th>ESTADO</th></tr>';
   sortedRoutes.forEach(r=>{
     const risk = allRoutesRisk[r.id];
@@ -891,7 +950,6 @@ function detailTable(a){
   return h+'</table>';
 }
 
-/* ============ Vista 2: Top Rutas ============ */
 function renderTopRutasView(rows){
   const allRoutes = rows.flatMap(a => a.routes.map(r => Object.assign({}, r, {mlp:a.mlp})));
   allRoutes.sort((a,b) => b.pend - a.pend);
@@ -912,7 +970,7 @@ function renderTopRutasView(rows){
     const risk = allRoutesRisk[r.id] || {atRisk:0, riskPct:0, status:'low'};
     const status = risk.status;
     const rowClass = status === 'high' ? 'risk-high' : (status === 'med' ? 'risk-med' : 'risk-low');
-    const riskLabel = status === 'high' ? ' ALTO' : (status === 'med' ? '🟡 MEDIO' : ' BAJO');
+    const riskLabel = status === 'high' ? '🔴 ALTO' : (status === 'med' ? '🟡 MEDIO' : '🟢 BAJO');
     const badgeClass = status;
 
     html += `<tr class="${rowClass}">
@@ -934,7 +992,6 @@ function renderTopRutasView(rows){
   document.getElementById('topRutasTbody').innerHTML = html;
 }
 
-/* ============ Vista 3: Productividad Drivers ============ */
 function renderDriversView(rows){
   const driverMap = {};
   rows.forEach(a => {
@@ -992,7 +1049,6 @@ function renderDriversView(rows){
   document.getElementById('driversTbody').innerHTML = html;
 }
 
-/* ============ Vista 4: Análisis de Avance ============ */
 function renderAvanceView(rows){
   const allRoutes = rows.flatMap(a => a.routes.map(r => Object.assign({}, r, {mlp:a.mlp})));
   allRoutes.sort((a,b) => {
@@ -1017,7 +1073,7 @@ function renderAvanceView(rows){
     const risk = allRoutesRisk[r.id] || {atRisk:0, riskPct:0, status:'low'};
     const status = risk.status;
     const rowClass = status === 'high' ? 'risk-high' : (status === 'med' ? 'risk-med' : 'risk-low');
-    const riskLabel = status === 'high' ? '🔴 ALTO' : (status === 'med' ? ' MEDIO' : '🟢 BAJO');
+    const riskLabel = status === 'high' ? '🔴 ALTO' : (status === 'med' ? '🟡 MEDIO' : '🟢 BAJO');
     const badgeClass = status;
     const pctNum = parseFloat(String(r.pct).replace(/[^0-9.]/g,'')) || 0;
     const pctColor = pctNum >= 80 ? '#3fd68f' : (pctNum >= 50 ? '#ffc861' : '#ff6b6b');
@@ -1040,7 +1096,6 @@ function renderAvanceView(rows){
   document.getElementById('avanceTbody').innerHTML = html;
 }
 
-/* ============ Vista 5: Ejecutivo ============ */
 function renderEjecutivoView(rows, stats){
   const {totPaq,totEntr,totFall,totPend,totRutas,calif,sinF,totalRiskRoutes} = stats;
   const mlpWithRisk = rows.filter(a => a.mlpRiskStatus === 'high' || a.mlpRiskStatus === 'med').length;
@@ -1049,60 +1104,15 @@ function renderEjecutivoView(rows, stats){
   const avgFallPerRoute = totRutas > 0 ? (totFall / totRutas) : 0;
 
   document.getElementById('execGrid').innerHTML = `
-    <div class="exec-card c-blue">
-      <div class="exec-icon">🚚</div>
-      <div class="exec-val">${totRutas}</div>
-      <div class="exec-lbl">Rutas Activas</div>
-      <div class="exec-sub">En seguimiento</div>
-    </div>
-    <div class="exec-card c-cyan">
-      <div class="exec-icon">📦</div>
-      <div class="exec-val">${fmt(totPaq)}</div>
-      <div class="exec-lbl">Paquetes Totales</div>
-      <div class="exec-sub">Promedio ${avgPaqPerRoute.toFixed(1)} por ruta</div>
-    </div>
-    <div class="exec-card c-green">
-      <div class="exec-icon">✅</div>
-      <div class="exec-val">${fmt(totEntr)}</div>
-      <div class="exec-lbl">Entregados</div>
-      <div class="exec-sub">${totPaq>0?(totEntr/totPaq*100).toFixed(1):0}% del total</div>
-    </div>
-    <div class="exec-card c-red">
-      <div class="exec-icon">❌</div>
-      <div class="exec-val">${fmt(totFall)}</div>
-      <div class="exec-lbl">Fallidos</div>
-      <div class="exec-sub">Promedio ${avgFallPerRoute.toFixed(1)} por ruta</div>
-    </div>
-    <div class="exec-card c-yellow">
-      <div class="exec-icon">⏳</div>
-      <div class="exec-val">${fmt(totPend)}</div>
-      <div class="exec-lbl">Pendientes</div>
-      <div class="exec-sub">${totPaq>0?(totPend/totPaq*100).toFixed(1):0}% del total</div>
-    </div>
-    <div class="exec-card ${calif>=90?'c-green':(calif>=80?'c-yellow':'c-red')}">
-      <div class="exec-icon">🎯</div>
-      <div class="exec-val">${calif.toFixed(1)}%</div>
-      <div class="exec-lbl">% Calificación</div>
-      <div class="exec-sub">Entregados ÷ (Total − Fallidos)</div>
-    </div>
-    <div class="exec-card c-purple">
-      <div class="exec-icon">⚠️</div>
-      <div class="exec-val">${totalRiskRoutes}</div>
-      <div class="exec-lbl">Rutas en Riesgo</div>
-      <div class="exec-sub">De ${totRutas} rutas activas</div>
-    </div>
-    <div class="exec-card c-green">
-      <div class="exec-icon">🏢</div>
-      <div class="exec-val">${mlpClean}</div>
-      <div class="exec-lbl">MLPs Limpios</div>
-      <div class="exec-sub">Sin rutas en riesgo</div>
-    </div>
-    <div class="exec-card ${sinF>=95?'c-green':(sinF>=85?'c-yellow':'c-red')}">
-      <div class="exec-icon">💯</div>
-      <div class="exec-val">${sinF.toFixed(1)}%</div>
-      <div class="exec-lbl">% Sin Fallidos</div>
-      <div class="exec-sub">(Total − Fallidos) ÷ Total</div>
-    </div>
+    <div class="exec-card c-blue"><div class="exec-icon">🚚</div><div class="exec-val">${totRutas}</div><div class="exec-lbl">Rutas Activas</div><div class="exec-sub">En seguimiento</div></div>
+    <div class="exec-card c-cyan"><div class="exec-icon">📦</div><div class="exec-val">${fmt(totPaq)}</div><div class="exec-lbl">Paquetes Totales</div><div class="exec-sub">Promedio ${avgPaqPerRoute.toFixed(1)} por ruta</div></div>
+    <div class="exec-card c-green"><div class="exec-icon">✅</div><div class="exec-val">${fmt(totEntr)}</div><div class="exec-lbl">Entregados</div><div class="exec-sub">${totPaq>0?(totEntr/totPaq*100).toFixed(1):0}% del total</div></div>
+    <div class="exec-card c-red"><div class="exec-icon">❌</div><div class="exec-val">${fmt(totFall)}</div><div class="exec-lbl">Fallidos</div><div class="exec-sub">Promedio ${avgFallPerRoute.toFixed(1)} por ruta</div></div>
+    <div class="exec-card c-yellow"><div class="exec-icon">⏳</div><div class="exec-val">${fmt(totPend)}</div><div class="exec-lbl">Pendientes</div><div class="exec-sub">${totPaq>0?(totPend/totPaq*100).toFixed(1):0}% del total</div></div>
+    <div class="exec-card ${calif>=90?'c-green':(calif>=80?'c-yellow':'c-red')}"><div class="exec-icon">🎯</div><div class="exec-val">${calif.toFixed(1)}%</div><div class="exec-lbl">% Calificación</div><div class="exec-sub">Entregados ÷ (Total − Fallidos)</div></div>
+    <div class="exec-card c-purple"><div class="exec-icon">⚠️</div><div class="exec-val">${totalRiskRoutes}</div><div class="exec-lbl">Rutas en Riesgo</div><div class="exec-sub">De ${totRutas} rutas activas</div></div>
+    <div class="exec-card c-green"><div class="exec-icon">🏢</div><div class="exec-val">${mlpClean}</div><div class="exec-lbl">MLPs Limpios</div><div class="exec-sub">Sin rutas en riesgo</div></div>
+    <div class="exec-card ${sinF>=95?'c-green':(sinF>=85?'c-yellow':'c-red')}"><div class="exec-icon">💯</div><div class="exec-val">${sinF.toFixed(1)}%</div><div class="exec-lbl">% Sin Fallidos</div><div class="exec-sub">(Total − Fallidos) ÷ Total</div></div>
   `;
 
   const rtsLabel = document.getElementById('dashRtsSelect').options[document.getElementById('dashRtsSelect').selectedIndex].text;
@@ -1117,7 +1127,7 @@ function renderEjecutivoView(rows, stats){
       y quedan <b style="color:#ffc861;">${fmt(totPend)} pendientes</b> (${(totPend/totPaq*100).toFixed(1)}%).<br><br>
       La <b>calificación global</b> es de <b style="color:${calif>=90?'#3fd68f':(calif>=80?'#ffc861':'#ff6b6b')};">${calif.toFixed(1)}%</b>
       y el <b>% sin fallidos</b> es <b style="color:${sinF>=95?'#3fd68f':(sinF>=85?'#ffc861':'#ff6b6b')};">${sinF.toFixed(1)}%</b>.<br><br>
-      ️ <b style="color:#ffc861;">${totalRiskRoutes} rutas</b> están en riesgo de no cumplir el RTS
+      ⚠️ <b style="color:#ffc861;">${totalRiskRoutes} rutas</b> están en riesgo de no cumplir el RTS
       (${totalRiskRoutes>0?'distribuidas en '+mlpWithRisk+' MLPs':'ningún MLP afectado'}).
       ${mlpClean>0?'<b style="color:#3fd68f;">'+mlpClean+' MLPs</b> se mantienen limpios.':''}
     </div>
@@ -1239,7 +1249,7 @@ function renderRiskKPIs(hrsRemaining, rtsMins){
     <div class="rkpi ${hrsClass}"><div class="rkpi-lbl">⏳ Hrs Restantes RTS</div><div class="rkpi-val">${hrsRemaining <= 0 ? 'VENCIDO' : hrsRemaining.toFixed(1)}</div><div class="rkpi-sub">${hrsRemaining > 0 ? Math.floor(hrsRemaining)+'h '+Math.round((hrsRemaining%1)*60)+'m' : 'Tiempo agotado'}</div></div>
     <div class="rkpi cyan"><div class="rkpi-lbl">🚚 Rutas Activas</div><div class="rkpi-val">${totalRutas}</div><div class="rkpi-sub">En seguimiento</div></div>
     <div class="rkpi yellow"><div class="rkpi-lbl">📦 Pendientes</div><div class="rkpi-val">${fmt(totalPend)}</div><div class="rkpi-sub">${fmt(totalEntr)} entregados</div></div>
-    <div class="rkpi ${riskClass}"><div class="rkpi-lbl">️ En Riesgo</div><div class="rkpi-val">${fmt(totalRisk)}</div><div class="rkpi-sub">${riskPctTotal.toFixed(1)}% del pendiente</div></div>
+    <div class="rkpi ${riskClass}"><div class="rkpi-lbl">⚠️ En Riesgo</div><div class="rkpi-val">${fmt(totalRisk)}</div><div class="rkpi-sub">${riskPctTotal.toFixed(1)}% del pendiente</div></div>
     <div class="rkpi green"><div class="rkpi-lbl">📊 Prom. Pq/Hora</div><div class="rkpi-val">${avgPqHVal.toFixed(1)}</div><div class="rkpi-sub">Entregados ÷ ORH</div></div>
     <div class="rkpi blue"><div class="rkpi-lbl">✅ Estimado Entregar</div><div class="rkpi-val">${fmt(riskData.reduce((s,r)=>s+r.estimatedDeliver,0))}</div><div class="rkpi-sub">Antes del RTS</div></div>
   `;
@@ -1365,6 +1375,146 @@ document.getElementById('riskExportBtn').addEventListener('click', function(){
   link.download=`Rutas_Riesgo_${new Date().toISOString().slice(0,10)}.csv`;
   document.body.appendChild(link); link.click(); setTimeout(()=>document.body.removeChild(link),150);
 });
+
+/* ================================================================
+   CÓDIGOS DE BARRAS (NUEVA FUNCIÓN INDEPENDIENTE)
+   ================================================================ */
+function processBarcodes(){
+  const html = document.getElementById('barcodeInput').value;
+  const progress = document.getElementById('barcodeProgress');
+  const result = document.getElementById('barcodeResult');
+  
+  if(!html.trim()){
+    alert('⚠️ Pega el HTML primero');
+    return;
+  }
+  
+  progress.innerHTML = '⏳ Extrayendo IDs...';
+  result.innerHTML = '';
+  
+  // Regex: busca # opcional seguido de exactamente 11 dígitos
+  // Funciona con cualquier formato HTML (monitor-row, zone-container, etc.)
+  const regex = /#?(\d{11})(?!\d)/g;
+  const foundIds = new Set();
+  let match;
+  let matchCount = 0;
+  
+  while ((match = regex.exec(html)) !== null) {
+    foundIds.add(match[1]);
+    matchCount++;
+  }
+  
+  barcodeIds = Array.from(foundIds);
+  
+  if(barcodeIds.length === 0){
+    progress.innerHTML = '❌ No se encontraron IDs de paquetes válidos (11 dígitos).';
+    result.innerHTML = `<div class="barcode-empty"><div class="big-icon">📭</div><p>No se detectaron IDs de 11 dígitos en el HTML.<br>Asegúrate de pegar el HTML completo de la ruta.</p></div>`;
+    return;
+  }
+  
+  progress.innerHTML = `✅ <b>${barcodeIds.length}</b> IDs únicos encontrados (de ${matchCount} coincidencias totales)`;
+  
+  // Construir vista de dos columnas
+  let htmlOut = `
+    <div class="barcode-stats">
+      📦 Total de paquetes únicos encontrados
+      <span>${barcodeIds.length}</span>
+    </div>
+    <div class="barcode-container">
+      <div class="barcode-list-panel">
+        <h3>📋 Lista de IDs (${barcodeIds.length})</h3>`;
+  
+  barcodeIds.forEach((id, i) => {
+    htmlOut += `<div class="barcode-item"><span class="bc-id">${id}</span><span class="bc-num">#${i+1}</span></div>`;
+  });
+  
+  htmlOut += `</div>
+      <div class="barcode-view-panel">
+        <h3>📊 Códigos de Barras (CODE128)</h3>
+        <div id="printArea">`;
+  
+  barcodeIds.forEach((id, i) => {
+    htmlOut += `<div class="barcode-svg"><svg id="bc-${i}"></svg></div>`;
+  });
+  
+  htmlOut += `</div></div></div>`;
+  
+  result.innerHTML = htmlOut;
+  
+  // Generar códigos de barras con JsBarcode
+  barcodeIds.forEach((id, i) => {
+    try {
+      JsBarcode(`#bc-${i}`, id, {
+        format: "CODE128",
+        width: 2,
+        height: 70,
+        displayValue: true,
+        fontSize: 16,
+        margin: 10,
+        background: "#ffffff"
+      });
+    } catch (e) {
+      document.getElementById(`bc-${i}`).outerHTML = `<p style="color:red;padding:10px;">Error generando código para ${id}</p>`;
+    }
+  });
+}
+
+function printBarcodes(){
+  const printArea = document.getElementById('printArea');
+  if(!printArea){
+    alert('⚠️ Primero genera los códigos de barras');
+    return;
+  }
+  
+  const printWindow = window.open('', '', 'height=800,width=1000');
+  printWindow.document.write(`
+    <html>
+    <head>
+      <title>Imprimir Códigos de Barras — OTR LOS MEROS MEROS</title>
+      <style>
+        body { font-family: Arial, sans-serif; text-align: center; padding: 10px; }
+        h2 { margin-bottom: 15px; color: #333; }
+        .barcode-svg { margin-bottom: 15px; page-break-inside: avoid; border: none; }
+        svg { max-width: 100%; height: auto; }
+        .info { font-size: 11px; color: #666; margin-bottom: 20px; }
+      </style>
+    </head>
+    <body>
+      <h2>📦 Etiquetas de Paquetes</h2>
+      <div class="info">Generado: ${new Date().toLocaleString()} · Total: ${barcodeIds.length} paquetes</div>
+      ${printArea.innerHTML}
+    </body>
+    </html>
+  `);
+  printWindow.document.close();
+  printWindow.focus();
+  setTimeout(() => {
+    printWindow.print();
+    // No cerrar automáticamente para que el usuario pueda imprimir de nuevo si quiere
+  }, 600);
+}
+
+function copyIdsList(){
+  if(barcodeIds.length === 0){
+    alert('⚠️ Primero genera los códigos');
+    return;
+  }
+  const text = barcodeIds.join('\n');
+  copyToClipboard(text, copyStatusEl);
+}
+
+function clearBarcodes(){
+  document.getElementById('barcodeInput').value = '';
+  document.getElementById('barcodeResult').innerHTML = '';
+  document.getElementById('barcodeProgress').innerHTML = '';
+  barcodeIds = [];
+}
+
+// Event listeners para códigos de barras
+document.getElementById('processBarcodesBtn').addEventListener('click', processBarcodes);
+document.getElementById('printBarcodesBtn').addEventListener('click', printBarcodes);
+document.getElementById('copyIdsBtn').addEventListener('click', copyIdsList);
+document.getElementById('clearBarcodesBtn').addEventListener('click', clearBarcodes);
 </script>
 </body>
 </html>
